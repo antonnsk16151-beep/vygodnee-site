@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://antonnsk16151-beep.github.io/vygodnee-site/sitemap.xml
