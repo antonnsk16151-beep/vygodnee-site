@@ -1,33 +1,23 @@
-const $ = id => document.getElementById(id);
-const number = id => Number($(id).value);
-const money = n => new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2}).format(n) + ' ₽';
-function show(id, html, error=false){const el=$(id);el.innerHTML=html;el.classList.add('show');el.classList.toggle('error',error)}
-function values(ids){return ids.map(number)}
-function validPositive(arr){return arr.every(v=>Number.isFinite(v)&&v>0)}
-$('compareBtn').addEventListener('click',()=>{
- const [p1,a1,p2,a2]=values(['price1','amount1','price2','amount2']);
- if(!validPositive([p1,a1,p2,a2])) return show('compareResult','Заполни все поля числами больше нуля.',true);
- const unit=number('unit'), c1=p1/a1*unit,c2=p2/a2*unit;
- if(Math.abs(c1-c2)<.000001) return show('compareResult',`Оба варианта стоят одинаково: <strong>${money(c1)}</strong> за выбранную единицу.`);
- const win=c1<c2?'А':'Б', diff=Math.abs(c1-c2), pct=diff/Math.max(c1,c2)*100;
- show('compareResult',`Выгоднее вариант <strong>${win}</strong>. Разница — <strong>${money(diff)}</strong> (${pct.toFixed(1).replace('.',',')}%) на выбранную единицу.`);
-});
-$('discountBtn').addEventListener('click',()=>{
- const [p,d]=values(['originalPrice','discountPercent']);
- if(!Number.isFinite(p)||p<=0||!Number.isFinite(d)||d<0||d>100) return show('discountResult','Укажи цену больше нуля и скидку от 0 до 100%.',true);
- show('discountResult',`Новая цена: <strong>${money(p*(1-d/100))}</strong><br>Экономия: <strong>${money(p*d/100)}</strong>`);
-});
-$('hundredBtn').addEventListener('click',()=>{
- const [p,w]=values(['packPrice','packWeight']);
- if(!validPositive([p,w])) return show('hundredResult','Укажи цену и вес больше нуля.',true);
- show('hundredResult',`100 грамм стоят <strong>${money(p/w*100)}</strong>.`);
-});
-$('deliveryBtn').addEventListener('click',()=>{
- const [g1,s1,g2,s2]=values(['goods1','ship1','goods2','ship2']);
- if(![g1,s1,g2,s2].every(v=>Number.isFinite(v)&&v>=0)||g1+s1===0||g2+s2===0) return show('deliveryResult','Заполни все поля. Значения не могут быть отрицательными.',true);
- const t1=g1+s1,t2=g2+s2;
- if(t1===t2) return show('deliveryResult',`Итоговая стоимость одинаковая: <strong>${money(t1)}</strong>.`);
- const win=t1<t2?'А':'Б',diff=Math.abs(t1-t2);
- show('deliveryResult',`Выгоднее магазин <strong>${win}</strong>. Итоговая экономия — <strong>${money(diff)}</strong>.`);
-});
-document.querySelectorAll('input').forEach(input=>input.addEventListener('keydown',e=>{if(e.key==='Enter'){const card=e.target.closest('.tool-card');card?.querySelector('.calc-btn')?.click()}}));
+const $ = (id) => document.getElementById(id);
+const money = (n) => new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2}).format(n) + ' ₽';
+const cleanNum = (v) => Math.max(0, Number(v) || 0);
+const toast = (message) => { const el=$('toast'); el.textContent=message; el.classList.add('show'); clearTimeout(toast.timer); toast.timer=setTimeout(()=>el.classList.remove('show'),2300); };
+const defaultRows = [{name:'Молоко',qty:1,price:''},{name:'Хлеб',qty:1,price:''},{name:'Яйца',qty:1,price:''}];
+const state={a:structuredClone(defaultRows),b:structuredClone(defaultRows)};
+function renderShop(key){const list=$('list'+key.toUpperCase());list.innerHTML='';state[key].forEach((item,index)=>{const row=document.createElement('div');row.className='product-row';row.innerHTML=`<input class="product-name" aria-label="Название товара" maxlength="35" placeholder="Например, молоко" value="${escapeHtml(item.name)}"><input class="product-qty" aria-label="Количество" type="number" min="0" step="1" value="${item.qty}" placeholder="1"><input class="product-price" aria-label="Цена за штуку" type="number" min="0" step="0.01" value="${item.price}" placeholder="Цена, ₽"><button class="remove-row" aria-label="Удалить товар" title="Удалить">×</button>`;
+const [name,qty,price,remove]=row.querySelectorAll('input,button');name.addEventListener('input',()=>{item.name=name.value;save()});qty.addEventListener('input',()=>{item.qty=cleanNum(qty.value);updateTotals();save()});price.addEventListener('input',()=>{item.price=price.value===''?'':cleanNum(price.value);updateTotals();save()});remove.addEventListener('click',()=>{state[key].splice(index,1);renderShop(key);updateTotals();save()});list.appendChild(row);});}
+function escapeHtml(value){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function total(key){return state[key].reduce((sum,item)=>sum+cleanNum(item.qty)*cleanNum(item.price),0)}
+function updateTotals(){const a=total('a'),b=total('b');$('totalA').textContent=money(a);$('totalB').textContent=money(b);const hasA=state.a.some(x=>x.name.trim()&&cleanNum(x.price)>0),hasB=state.b.some(x=>x.name.trim()&&cleanNum(x.price)>0);const nameA=$('shopNameA').value.trim()||'Магазин А',nameB=$('shopNameB').value.trim()||'Магазин Б';if(!hasA||!hasB){$('resultTitle').textContent='Добавь товары в обе корзины';$('resultText').textContent='Укажи хотя бы один товар с ценой в каждом магазине.';$('difference').textContent='—';return;}const diff=Math.abs(a-b);if(Math.abs(a-b)<0.005){$('resultTitle').textContent='Обе корзины стоят одинаково';$('resultText').textContent=`В ${nameA} и ${nameB} одинаковая итоговая стоимость.`;$('difference').textContent=money(0);}else{const winner=a<b?nameA:nameB,loser=a<b?nameB:nameA;$('resultTitle').textContent=`Выгоднее купить в «${winner}»`;$('resultText').textContent=`Корзина здесь дешевле, чем в «${loser}».`;$('difference').textContent=money(diff);}}
+function save(){try{localStorage.setItem('vygodnee-v4',JSON.stringify({state,names:[$('shopNameA').value,$('shopNameB').value]}));}catch(e){}}
+function load(){try{const data=JSON.parse(localStorage.getItem('vygodnee-v4'));if(data?.state){for(const k of ['a','b'])if(Array.isArray(data.state[k]))state[k]=data.state[k];}if(data?.names){$('shopNameA').value=data.names[0]||'Магазин А';$('shopNameB').value=data.names[1]||'Магазин Б';}}catch(e){}}
+['a','b'].forEach(k=>{ $('list'+k.toUpperCase()).addEventListener('input',()=>{});document.querySelector(`[data-add="${k}"]`).addEventListener('click',()=>{state[k].push({name:'',qty:1,price:''});renderShop(k);const inputs=$('list'+k.toUpperCase()).lastElementChild.querySelector('input');inputs.focus();save();});});
+$('shopNameA').addEventListener('input',()=>{updateTotals();save()});$('shopNameB').addEventListener('input',()=>{updateTotals();save()});
+$('resetBaskets').addEventListener('click',()=>{if(!confirm('Очистить обе корзины?'))return;state.a=[];state.b=[];renderShop('a');renderShop('b');updateTotals();save();toast('Корзины очищены');});
+$('copyResult').addEventListener('click',async()=>{const text=`Сравнение корзин на сайте «Выгоднее»\n${$('shopNameA').value}: ${$('totalA').textContent}\n${$('shopNameB').value}: ${$('totalB').textContent}\n${$('resultTitle').textContent}\n${$('resultText').textContent}\nРазница: ${$('difference').textContent}`;try{await navigator.clipboard.writeText(text);toast('Результат скопирован');}catch(e){toast('Не удалось скопировать — выдели текст вручную');}});
+function read(id){return cleanNum($(id).value)}
+$('unitCalc').addEventListener('click',()=>{const p1=read('unitPrice1'),q1=read('unitQty1'),p2=read('unitPrice2'),q2=read('unitQty2'),unit=$('unitType').value;if(!p1||!q1||!p2||!q2){$('unitResult').textContent='Заполни все четыре поля значениями больше нуля.';return;}const u1=p1/q1*1000,u2=p2/q2*1000;const label=unit==='г'?'кг':unit==='мл'?'л':'1000 шт.';const cheaper=u1<u2?'Товар 1':u2<u1?'Товар 2':'Одинаковая цена';$('unitResult').innerHTML=`Цена за ${label}: <strong>${money(u1)}</strong> и <strong>${money(u2)}</strong>. Выгоднее: <strong>${cheaper}</strong>.`;});
+$('discountCalc').addEventListener('click',()=>{const p=read('discountPrice'),d=read('discountPercent');if(!p||d>100){$('discountResult').textContent='Укажи цену больше нуля и скидку от 0 до 100%.';return;}const final=p*(1-d/100);$('discountResult').innerHTML=`После скидки: <strong>${money(final)}</strong>. Экономия: <strong>${money(p-final)}</strong>.`;});
+$('gramCalc').addEventListener('click',()=>{const p=read('gramPrice'),w=read('gramWeight');if(!p||!w){$('gramResult').textContent='Укажи цену и вес больше нуля.';return;}$('gramResult').innerHTML=`Стоимость 100 г: <strong>${money(p/w*100)}</strong>.`;});
+$('deliveryCalc').addEventListener('click',()=>{const a=read('deliveryGoods1')+read('deliveryCost1'),b=read('deliveryGoods2')+read('deliveryCost2');if(a===0&&b===0){$('deliveryResult').textContent='Заполни стоимость товаров хотя бы для одного заказа.';return;}const winner=a<b?'Первый заказ':b<a?'Второй заказ':'Оба заказа';$('deliveryResult').innerHTML=`Итого: <strong>${money(a)}</strong> и <strong>${money(b)}</strong>. Выгоднее: <strong>${winner}</strong>${a!==b?`, разница ${money(Math.abs(a-b))}.`:'.'}`;});
+load();renderShop('a');renderShop('b');updateTotals();
