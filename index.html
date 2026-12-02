@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101410">
+  <meta name="description" content="Выгоднее — простые калькуляторы, которые помогают сравнивать цены и находить выгодные покупки.">
+  <title>Выгоднее — покупай с умом</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Выгоднее — главная">
+      <span class="brand-mark"><span></span><span></span><span></span></span>
+      <span>выгоднее<span class="brand-dot">.</span></span>
+    </a>
+    <nav class="nav-links">
+      <a href="#tools">Калькуляторы</a>
+      <a href="#about">Как это работает</a>
+    </nav>
+    <a class="top-cta" href="#tools">Сравнить цены <span>↗</span></a>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="pulse"></span> УМНЫЕ ПОКУПКИ НАЧИНАЮТСЯ ЗДЕСЬ</div>
+        <h1>Плати меньше.<br><span>Получай больше.</span></h1>
+        <p class="hero-text">Сравнивай цены, считай скидки и проверяй доставку. Без лишних таблиц и сложной математики.</p>
+        <div class="hero-actions">
+          <a class="primary-btn" href="#tools">Выбрать калькулятор <span>↓</span></a>
+          <div class="hero-note"><span class="note-icon">✳</span><span>Бесплатно<br><b>и без регистрации</b></span></div>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="visual-orbit orbit-a"></div><div class="visual-orbit orbit-b"></div>
+        <div class="visual-card">
+          <div class="visual-top"><span>СРАВНЕНИЕ ЦЕН</span><span class="tiny-dots">•••</span></div>
+          <div class="visual-product">
+            <div class="product-icon">🛒</div>
+            <div><b>Твоя корзина</b><small>Два варианта покупки</small></div>
+          </div>
+          <div class="price-row"><span>Магазин А</span><b>349 ₽</b></div>
+          <div class="price-row winner"><span>Магазин Б <em>выгоднее</em></span><b>279 ₽</b></div>
+          <div class="saving"><div class="saving-icon">↘</div><div><small>ТВОЯ ЭКОНОМИЯ</small><strong>70 ₽</strong></div><span class="saving-percent">−20%</span></div>
+        </div>
+        <div class="float-chip chip-top"><span>✦</span> Выбирай с умом</div>
+        <div class="float-chip chip-bottom"><span class="chip-check">✓</span> Математика за тебя</div>
+      </div>
+    </section>
+
+    <section class="tools-section" id="tools">
+      <div class="section-heading">
+        <div><div class="eyebrow muted-eyebrow">ИНСТРУМЕНТЫ</div><h2>Считай <span>выгоду.</span></h2></div>
+        <p>Выбери задачу — остальное мы посчитаем.</p>
+      </div>
+
+      <div class="tool-grid">
+        <article class="tool-card featured" id="compare">
+          <div class="card-head"><div class="tool-icon green-icon">⇄</div><span class="card-number">01 / СРАВНЕНИЕ</span></div>
+          <h3>Что выгоднее?</h3>
+          <p class="card-desc">Сравни две упаковки по цене за килограмм, литр или штуку.</p>
+          <div class="input-grid">
+            <label>Вариант А
+              <div class="field"><input id="price1" type="number" min="0" step="any" placeholder="Цена, ₽"><span>₽</span></div>
+              <div class="field"><input id="amount1" type="number" min="0" step="any" placeholder="Количество"><span class="unit-label">г / мл / шт</span></div>
+            </label>
+            <label>Вариант Б
+              <div class="field"><input id="price2" type="number" min="0" step="any" placeholder="Цена, ₽"><span>₽</span></div>
+              <div class="field"><input id="amount2" type="number" min="0" step="any" placeholder="Количество"><span class="unit-label">г / мл / шт</span></div>
+            </label>
+          </div>
+          <div class="select-row"><label for="unit">Единица измерения</label><select id="unit"><option value="1000">За 1 кг / литр</option><option value="100">За 100 г / мл</option><option value="1">За 1 штуку</option></select></div>
+          <button class="calc-btn" id="compareBtn">Сравнить варианты <span>→</span></button>
+          <div class="result" id="compareResult" aria-live="polite"></div>
+        </article>
+
+        <article class="tool-card" id="discount">
+          <div class="card-head"><div class="tool-icon purple-icon">％</div><span class="card-number">02 / СКИДКА</span></div>
+          <h3>Сколько сэкономишь?</h3>
+          <p class="card-desc">Узнай финальную цену и размер экономии после скидки.</p>
+          <label class="single-label">Цена без скидки
+            <div class="field"><input id="originalPrice" type="number" min="0" step="any" placeholder="Например, 2 490"><span>₽</span></div>
+          </label>
+          <label class="single-label">Размер скидки
+            <div class="field"><input id="discountPercent" type="number" min="0" max="100" step="any" placeholder="Например, 25"><span>%</span></div>
+          </label>
+          <button class="calc-btn secondary-btn" id="discountBtn">Посчитать скидку <span>→</span></button>
+          <div class="result" id="discountResult" aria-live="polite"></div>
+        </article>
+
+        <article class="tool-card" id="hundred">
+          <div class="card-head"><div class="tool-icon orange-icon">₽</div><span class="card-number">03 / ЦЕНА ЗА 100 Г</span></div>
+          <h3>Цена за 100 грамм</h3>
+          <p class="card-desc">Быстро сравни стоимость продуктов, даже если упаковки разного веса.</p>
+          <label class="single-label">Цена упаковки
+            <div class="field"><input id="packPrice" type="number" min="0" step="any" placeholder="Например, 189"><span>₽</span></div>
+          </label>
+          <label class="single-label">Вес упаковки
+            <div class="field"><input id="packWeight" type="number" min="0" step="any" placeholder="Например, 350"><span>г</span></div>
+          </label>
+          <button class="calc-btn secondary-btn" id="hundredBtn">Узнать цену <span>→</span></button>
+          <div class="result" id="hundredResult" aria-live="polite"></div>
+        </article>
+
+        <article class="tool-card" id="delivery">
+          <div class="card-head"><div class="tool-icon blue-icon">⌁</div><span class="card-number">04 / ДОСТАВКА</span></div>
+          <h3>А доставка?</h3>
+          <p class="card-desc">Сравни итоговую стоимость с учётом доставки — иногда дешёвое выходит дороже.</p>
+          <div class="input-grid">
+            <label>Магазин А
+              <div class="field"><input id="goods1" type="number" min="0" step="any" placeholder="Товары, ₽"><span>₽</span></div>
+              <div class="field"><input id="ship1" type="number" min="0" step="any" placeholder="Доставка, ₽"><span>₽</span></div>
+            </label>
+            <label>Магазин Б
+              <div class="field"><input id="goods2" type="number" min="0" step="any" placeholder="Товары, ₽"><span>₽</span></div>
+              <div class="field"><input id="ship2" type="number" min="0" step="any" placeholder="Доставка, ₽"><span>₽</span></div>
+            </label>
+          </div>
+          <button class="calc-btn secondary-btn" id="deliveryBtn">Сравнить итог <span>→</span></button>
+          <div class="result" id="deliveryResult" aria-live="polite"></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="bottom-banner" id="about">
+      <div class="banner-symbol">✳</div>
+      <div><div class="eyebrow">МЕНЬШЕ СОМНЕНИЙ — БОЛЬШЕ ВЫГОДЫ</div><h2>Хорошая покупка — это <span>расчёт.</span></h2><p>«Выгоднее» помогает сравнить цифры. Решение всегда остаётся за тобой.</p></div>
+      <a href="#tools" class="banner-link">К калькуляторам ↗</a>
+    </section>
+  </main>
+
+  <footer><a class="brand footer-brand" href="#"><span class="brand-mark"><span></span><span></span><span></span></span><span>выгоднее<span class="brand-dot">.</span></span></a><span>Простые расчёты для разумных покупок.</span><span>© 2026 Выгоднее</span></footer>
+  <script src="app.js"></script>
+</body>
+</html>
